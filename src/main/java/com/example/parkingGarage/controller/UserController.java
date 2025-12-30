@@ -8,7 +8,10 @@ import com.example.parkingGarage.repository.UserRepository;
 import com.example.parkingGarage.model.User;
 import org.apache.catalina.connector.Response;
 import org.springframework.http.ResponseEntity;
+
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/users")
@@ -25,8 +28,11 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<User> addUser(User user) {
+    public ResponseEntity<Map<String, Object>> addUser(User user) {
         User savedUser = userRepository.save(user);
-        return ResponseEntity.status(Response.SC_CREATED).body(savedUser);   
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "User created successfully");
+        response.put("user", savedUser);
+        return ResponseEntity.status(Response.SC_CREATED).body(response);   
     }
 }

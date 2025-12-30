@@ -1,5 +1,6 @@
 package com.example.parkingGarage.controller;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -37,7 +38,9 @@ public class AuthenticationController {
     public ResponseEntity<?> registerUser(@Valid @RequestBody UserDTO dto) {
         Optional<User> existingUser = userRepository.findByEmail(dto.getEmail());
         if (existingUser.isPresent()) {
-            return new ResponseEntity<>("User Already Registered", HttpStatus.CONFLICT);
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "User Already Registered");
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
         }
         String password = passwordEncoder.encode(dto.getPassword());
         User u = User.builder()
@@ -47,7 +50,10 @@ public class AuthenticationController {
                 .password(password) // In a real application, hash the password
                 .build();
         userRepository.save(u);
-        return new ResponseEntity<>("User registered successfully", HttpStatus.CREATED);
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "User created successfully");
+        response.put("user", u);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
 
@@ -55,14 +61,18 @@ public class AuthenticationController {
     public ResponseEntity<?> loginUser(@Valid @RequestBody UserLoginDTO userLoginDTO){
         Optional<User> existingUser = userRepository.findByEmail(userLoginDTO.getEmail());
         if (existingUser.isEmpty()) {
-            return new ResponseEntity<>("User Not Registered", HttpStatus.UNAUTHORIZED);
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "User Not Registered");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
         User u = existingUser.get();
         if(passwordEncoder.matches(userLoginDTO.getPassword(), u.getPassword())) {
             String token = jwtUtil.generateToken(u.getEmail());
             return new ResponseEntity<>(Map.of("token", token), HttpStatus.OK);
         } else {
-            return new ResponseEntity<>("Invalid Credentials", HttpStatus.UNAUTHORIZED);
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "Invalid Credentials"); 
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
     }
 
@@ -71,7 +81,9 @@ public class AuthenticationController {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Optional<User> existingUser = userRepository.findByEmail(email);
         if (existingUser.isEmpty()) {
-            return new ResponseEntity<>("User Not Found", HttpStatus.NOT_FOUND);
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "User Not Found");  
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
         User u = existingUser.get();
         UserDTO userDTO = UserDTO.builder()
